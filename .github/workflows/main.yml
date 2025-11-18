@@ -1,0 +1,46 @@
+name: CI/CD Pipeline - Docker Build & Push
+
+# Trigger the workflow on pushes to the 'main' branch
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+    
+    # Optional: Run tests here if you had a test suite (intermediate step)
+    # - name: Run Unit Tests
+    #   run: python -m unittest test_app.py
+
+    - name: Set up Docker Buildx
+      uses: docker/setup-buildx-action@v3
+    
+    - name: Log in to Docker Hub
+      uses: docker/login-action@v3
+      with:
+        # Use the secrets we defined in the GitHub repo settings
+        username: ${{ secrets.DOCKER_USERNAME }}
+        password: ${{ secrets.DOCKER_PASSWORD }}
+    
+    - name: Build and push Docker image
+      uses: docker/build-push-action@v5
+      with:
+        context: .
+        push: true
+        tags: |
+          # Tag with latest and with the short commit SHA for versioning
+          ${{ secrets.DOCKER_USERNAME }}/news-aggregator-api:latest
+          ${{ secrets.DOCKER_USERNAME }}/news-aggregator-api:${{ github.sha }}
+        file: ./Dockerfile
+        
+    # Deployment is typically done in a separate stage or tool (e.g., Ansible/Terraform)
+    # Since we are deploying locally/on a VM, we'll keep the CI part here.
+    # A complete CD step would involve SSHing into the VM and running 'docker compose pull' 
+    # and 'docker compose up -d'
+    # For now, the successful push to Docker Hub is the final CI/CD step.
