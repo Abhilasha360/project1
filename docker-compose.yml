@@ -1,0 +1,43 @@
+version: '3.8'
+
+services:
+  news-api:
+    build: .
+    container_name: news-api
+    ports:
+      - "5000:5000"
+    networks:
+      - news-network
+    restart: always
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: prometheus
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+    ports:
+      - "9090:9090"
+    command: 
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+    networks:
+      - news-network
+    restart: always
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: grafana
+    ports:
+      - "3000:3000"
+    networks:
+      - news-network
+    volumes:
+      - grafana-storage:/var/lib/grafana
+    restart: always
+
+networks:
+  news-network:
+    driver: bridge
+
+volumes:
+  grafana-storage:

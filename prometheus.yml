@@ -1,0 +1,11 @@
+global:
+  scrape_interval: 15s # How often to scrape targets (API)
+
+scrape_configs:
+  # Job for the News Aggregator API
+  - job_name: 'news-api'
+    # Configuration to scrape the metrics endpoint
+    static_configs:
+      # The News API will be available at http://news-api:5000 
+      # within the Docker Compose network.
+      - targets: ['news-api:5000']
